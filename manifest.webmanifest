@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Lilium",
+  "short_name": "Lilium",
+  "description": "Cihazına göre ayarlanan Türkçe kişisel asistan",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#1a0f20",
+  "theme_color": "#1a0f20",
+  "lang": "tr",
+  "categories": ["productivity", "utilities"],
+  "icons": [{ "src": "simge.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }],
+  "shortcuts": [
+    { "name": "Günün özeti", "url": "./#komut=G%C3%BCn%C3%BCn%20%C3%B6zeti", "icons": [{ "src": "simge.png", "sizes": "512x512" }] },
+    { "name": "Araştır", "url": "./#sekme=arastirma", "icons": [{ "src": "simge.png", "sizes": "512x512" }] }
+  ]
+}
