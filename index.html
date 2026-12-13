@@ -2,407 +2,114 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lilium">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="apple-touch-icon" href="simge.png">
-<title>Lilium</title>
-<meta name="description" content="Lilium: bilgisayarına göre ayarlanan, tarayıcında çalışan Türkçe kişisel asistan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lilium · Bilgisayarın için Türkçe sesli asistan</title>
+<meta name="description" content="Lilium, Windows bilgisayarına kurduğun Türkçe sesli asistan. Adını söyle, konuş; bilgisayarın dinlesin.">
 <meta name="theme-color" content="#1a0f20">
-<link rel="icon" href="simge.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Lilium · Türkçe kişisel asistan">
-<meta property="og:description" content="Bilgisayarına ya da telefonuna göre ayarlanan, tarayıcında gizlice çalışan Türkçe asistan. Hatırlatıcı, araştırma, çeviri, sudoku ve daha fazlası.">
-<meta property="og:image" content="https://lilium045.github.io/lilium/paylasim.png">
+<meta property="og:title" content="Lilium · Türkçe sesli asistan">
+<meta property="og:description" content="Windows bilgisayarına kur, adını söyle, konuş.">
 <meta property="og:url" content="https://lilium045.github.io/lilium/">
+<meta property="og:image" content="https://lilium045.github.io/lilium/paylasim.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lilium045.github.io/lilium/paylasim.png">
 <style>
   :root {
-    --bg: #1a0f20; --panel: #261630; --panel2: #33203f; --cubuk: rgba(38,22,48,.78);
-    --text: #f6e9f2; --muted: #b89cbf; --line: rgba(255,255,255,.08);
-    --vurgu: #d9a3e6; --pembe: #f0a6ca; --yesil: #7ad69b; --kirmizi: #ff8f9f;
+    --bg: #1a0f20; --panel: #261630; --panel2: #33203f;
+    --text: #f6e9f2; --muted: #b89cbf; --line: rgba(255,255,255,.09);
+    --vurgu: #d9a3e6; --pembe: #f0a6ca;
     --grad: linear-gradient(135deg, #b46bd6 0%, #e7a3cf 100%);
     --yaprak-dis: #b46bd6; --yaprak-ic: #8e4bb0; --ercik: #fbe3ec;
-    --parilti1: rgba(180,107,214,.22); --parilti2: rgba(231,163,207,.14);
-    --golge: 0 18px 50px -24px rgba(0,0,0,.6);
     color-scheme: dark;
   }
-  :root[data-tema="acik"] {
-    --bg: #fbe8ef; --panel: #fff7fa; --panel2: #f4d9e4; --cubuk: rgba(255,247,250,.85);
-    --text: #2d1238; --muted: #8a6690; --line: rgba(75,29,99,.12);
-    --vurgu: #5a2378; --pembe: #c2497f; --yesil: #2f9e5b; --kirmizi: #c23a52;
-    --grad: linear-gradient(135deg, #4b1d63 0%, #7b3aa0 100%);
-    --yaprak-dis: #4b1d63; --yaprak-ic: #6a2c86;
-    --parilti1: rgba(123,58,160,.10); --parilti2: rgba(231,150,190,.20);
-    --golge: 0 18px 50px -28px rgba(75,29,99,.35);
-    color-scheme: light;
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--text); background: var(--bg);
+    background-image:
+      radial-gradient(900px 520px at 85% -10%, rgba(180,107,214,.25), transparent 60%),
+      radial-gradient(700px 480px at -10% 30%, rgba(231,163,207,.13), transparent 60%);
+    background-attachment: fixed;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text);
-         display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased; }
-  body::before { content: ""; position: fixed; inset: -20%; pointer-events: none; z-index: -1;
-    background: radial-gradient(40% 35% at 15% 5%, var(--parilti1), transparent 70%),
-                radial-gradient(35% 30% at 90% 25%, var(--parilti2), transparent 70%),
-                radial-gradient(40% 30% at 50% 100%, var(--parilti1), transparent 70%); }
-  button { font: inherit; color: inherit; cursor: pointer; }
   a { color: var(--vurgu); }
-  .gizli { display: none !important; }
+  .kap { width: min(1080px, 100% - 40px); margin-inline: auto; }
 
-  /* Üst çubuk */
-  header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 10px; width: min(1500px, 100%); margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .marka { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--text); }
+  .marka svg { width: 34px; height: 34px; }
+  header nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  header nav a:hover { color: var(--text); }
 
-  /* Tek panel düzeni: solda saat, hava, yaklaşanlar; sağda sohbet. Araştırma açılınca sohbet sola küçülür, panel sağa gelir. */
-  .duzen { flex: 1; min-height: 0; width: min(1500px, 100%); margin: 0 auto; padding: 0 18px 18px; display: grid; gap: 14px;
-           grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "yan sohbet"; }
-  .yan { grid-area: yan; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
-  .sohbet-k { grid-area: sohbet; display: flex; flex-direction: column; min-height: 0; view-transition-name: sohbet; }
-  .panel { grid-area: panel; display: none; flex-direction: column; min-height: 0; background: var(--panel); border: 1px solid var(--line);
-           border-radius: 22px; box-shadow: var(--golge); overflow: hidden; view-transition-name: panel; }
-  body.panel-acik .duzen { grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "yan panel" "sohbet panel"; }
-  body.panel-acik .panel { display: flex; }
-  body.panel-acik .sohbet-k { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--golge); padding-top: 12px; }
-  body.panel-acik .sohbet-k .akis { padding: 4px 14px 14px; }
-  body.panel-acik .sohbet-k footer { padding: 6px 10px 10px; }
-  body.panel-acik .karsilama { display: none; }
-  .don { display: none; align-self: flex-start; margin: 0 16px 4px; border: 0; background: none; color: var(--muted); font-size: 11.5px; font-weight: 650;
-         letter-spacing: .8px; text-transform: uppercase; padding: 2px 0; }
-  .don:hover { color: var(--vurgu); }
-  body.panel-acik .don { display: inline-flex; gap: 6px; align-items: center; }
-  .w { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; box-shadow: var(--golge); position: relative; overflow: hidden; }
-  .w-baslik { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 650; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-  .w-baslik svg { width: 13px; height: 13px; }
-  #saatW { view-transition-name: saat; } #havaW { view-transition-name: hava; } #yakinW { view-transition-name: yakin; }
-  #saatW::after { content: ""; position: absolute; right: -40px; bottom: -40px; width: 160px; height: 160px; border-radius: 50%; background: var(--parilti1); filter: blur(10px); pointer-events: none; }
-  .saat-buyuk { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 40px; font-weight: 650; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .saat-buyuk small { font-size: 17px; font-weight: 500; color: var(--muted); margin-left: 3px; }
-  .w .tarih { font-size: 13.5px; margin-top: 4px; }
-  .w .selam { font-size: 13px; font-weight: 600; color: var(--vurgu); margin-top: 3px; }
-  .hava-sat { display: flex; align-items: center; gap: 10px; }
-  .hava-sat .e { font-size: 30px; } .hava-sat .d { font-size: 30px; font-weight: 650; }
-  .hava-alt { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
-  .aralik { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 8px; }
-  .aralik .cubuk { flex: 1; height: 5px; border-radius: 9px; background: linear-gradient(90deg, #8fc7ff, #c99be6, #f0a6ca); position: relative; }
-  .aralik .cubuk i { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--text); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--panel); }
-  .yakin-liste { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-  .yakin-liste li { display: flex; align-items: center; gap: 8px; }
-  .yakin-liste b { font-variant-numeric: tabular-nums; color: var(--vurgu); font-weight: 650; flex: none; }
-  .yakin-liste span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .yakin-liste em { font-style: normal; color: var(--muted); font-size: 11.5px; flex: none; }
-  .yakin-liste button { border: 0; background: none; color: var(--muted); font-size: 13px; padding: 0 2px; opacity: .6; } .yakin-liste button:hover { opacity: 1; color: var(--kirmizi); }
-  .w .ipucu { color: var(--muted); font-size: 12.5px; line-height: 1.5; } .w .ipucu q { color: var(--text); }
-  .w .tikla { cursor: pointer; }
-
-  /* Araştırma paneli */
-  .panel-ust { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--vurgu); }
-  .panel-ust svg { width: 16px; height: 16px; flex: none; } .panel-ust span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .panel-ust button { border: 0; background: none; color: var(--muted); font-size: 18px; width: 30px; height: 30px; border-radius: 50%; } .panel-ust button:hover { background: var(--panel2); color: var(--text); }
-  .panel-ic { flex: 1; overflow-y: auto; padding: 18px clamp(16px, 3.5vw, 52px) 40px; }
-  .ara-form { display: flex; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 5px 5px 18px; }
-  .ara-form input { flex: 1; min-width: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14.5px; outline: none; }
-  .ara-form input::placeholder { color: var(--muted); }
-  .ara-form button { border: 0; border-radius: 999px; padding: 8px 18px; font-weight: 650; background: var(--grad); color: #fff; }
-  .ar-baslik { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: clamp(26px, 3vw, 34px); font-weight: 700; margin: 22px 0 6px; }
-  .ar-sayi { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; } .ar-sayi i { width: 7px; height: 7px; border-radius: 50%; background: var(--yesil); }
-  .ar-bilgi { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13.5px; }
-  .ozet-k { margin-top: 16px; background: var(--panel2); border-radius: 20px; padding: 18px 22px; position: relative; overflow: hidden; }
-  .ozet-k::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
-  .ozet-k .ust { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14px; margin-bottom: 10px; } .ozet-k .ust svg { width: 22px; height: 22px; }
-  .ozet-k .ozet { font-size: 16px; line-height: 1.75; }
-  .guven { display: flex; gap: 18px; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-  .guven .rozet { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; min-width: 78px; }
-  .guven .rozet .kalkan { font-size: 22px; line-height: 1; }
-  .guven .noktalar { display: flex; gap: 3px; } .guven .noktalar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); } .guven .noktalar i.d { background: var(--vurgu); }
-  .guven .rozet b { font-size: 11px; letter-spacing: .6px; }
-  .guven p { color: var(--muted); font-size: 13px; line-height: 1.6; }
-  .bolum { font-size: 12px; font-weight: 650; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); margin: 26px 0 10px; }
-  .ar-kaynaklar { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-  .ar-kaynak { display: flex; flex-direction: column; gap: 5px; text-decoration: none; color: var(--text); background: var(--panel2); border-radius: 16px; padding: 12px 14px; border: 1px solid transparent; transition: border-color .15s, transform .15s; }
-  .ar-kaynak:hover, .ar-kaynak.isik { border-color: var(--pembe); transform: translateY(-1px); }
-  .ar-kaynak .ust { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; } .ar-kaynak .ust span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ar-kaynak .ust b { font-size: 11px; background: var(--panel); color: var(--vurgu); border-radius: 6px; padding: 1px 6px; }
-  .ar-kaynak img.fav { width: 14px; height: 14px; border-radius: 3px; }
-  .etiketler { display: flex; gap: 5px; flex-wrap: wrap; }
-  .etk { font-size: 11px; font-weight: 600; border-radius: 6px; padding: 1px 7px; background: var(--panel); display: inline-flex; align-items: center; gap: 4px; }
-  .etk::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .etk.g3 { color: var(--yesil); } .etk.g2 { color: #e8b75a; } .etk.g1 { color: var(--kirmizi); } .etk.dil { color: var(--muted); } .etk.dil::before { display: none; }
-  .ar-kaynak h4 { font-size: 14px; font-weight: 650; line-height: 1.35; }
-  .ar-kaynak p { font-size: 12.5px; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .viki-k { background: var(--panel2); border-radius: 18px; padding: 16px 18px; display: flex; gap: 16px; }
-  .viki-k img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; flex: none; }
-  .viki-k h3 { font-size: 18px; } .viki-k p { color: var(--muted); font-size: 13.5px; line-height: 1.6; margin: 4px 0 8px; } .viki-k a { font-weight: 650; font-size: 13.5px; text-decoration: none; }
-  .videolar { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
-  .video { text-decoration: none; color: var(--text); } .video img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 14px; background: var(--panel2); display: block; }
-  .video h4 { font-size: 13px; font-weight: 600; margin-top: 6px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .video span { font-size: 12px; color: var(--muted); }
-  .ar-yukleniyor { color: var(--muted); font-size: 14px; margin-top: 18px; display: flex; gap: 10px; align-items: center; }
-  .panel-ac-dugme { margin-top: 8px; }
-  ::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
-
-  @media (max-width: 900px) {
-    .duzen, body.panel-acik .duzen { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "sohbet"; padding: 0; }
-    .yan { display: none; }
-    body.panel-acik .sohbet-k { background: none; border: 0; box-shadow: none; padding-top: 0; }
-    body.panel-acik .don { display: none; }
-    body.panel-acik .panel { position: fixed; inset: 0; z-index: 20; border-radius: 0; border: 0; }
+  .kahraman > * { min-width: 0; }
+  .kahraman { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 40px 0 70px; }
+  h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.02em; }
+  h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .alt { color: var(--muted); font-size: 18px; max-width: 520px; margin: 0 0 30px; }
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 14px;
+    font-weight: 600; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; font-family: inherit;
   }
-  header .logo { width: 28px; height: 28px; }
-  .marka { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-weight: 650; font-size: 17px; color: var(--vurgu); }
-  .bosluk { flex: 1; }
-  .durum { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--muted); background: var(--panel); border: 1px solid var(--line);
-           padding: 5px 11px; border-radius: 999px; white-space: nowrap; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; }
-  .durum i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
-  .durum[data-d="hazir"] i { background: var(--yesil); }
-  .durum[data-d="calisiyor"] i { background: var(--pembe); animation: nabiz 1s ease-in-out infinite; }
-  .durum[data-d="hata"] i { background: var(--kirmizi); }
-  @keyframes nabiz { 50% { opacity: .3; } }
-  .ikon-dugme { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; }
-  .ikon-dugme svg { width: 17px; height: 17px; }
+  .btn.ana { background: var(--grad); color: #1d0f24; box-shadow: 0 14px 40px -14px rgba(180,107,214,.8); }
+  .btn.ana:hover { filter: brightness(1.06); }
+  .btn.ikincil { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+  .btn svg { width: 20px; height: 20px; }
+  .kucuk { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .gorsel { position: relative; }
+  .gorsel img { width: 100%; height: auto; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); display: block; }
 
-  /* Sohbet */
-  main { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
-  .akis { width: min(820px, 100%); margin: 0 auto; padding: 8px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
-  .karsilama { text-align: center; padding: 7vh 0 2vh; }
-  .karsilama .logo { width: 120px; height: 120px; animation: suzul 6s ease-in-out infinite; }
-  @keyframes suzul { 50% { transform: translateY(-6px) rotate(4deg); } }
-  .karsilama h1 { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 28px; font-weight: 650; margin-top: 18px; }
-  .karsilama p { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
-  .oneriler { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
-  .oneriler button { border: 1px solid var(--line); background: var(--panel); padding: 8px 13px; border-radius: 999px; font-size: 13.5px; color: var(--text); transition: transform .15s, border-color .15s; }
-  .oneriler button:hover { transform: translateY(-1px); border-color: var(--pembe); }
+  section { padding: 60px 0; }
+  h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 10px; letter-spacing: -.01em; }
+  .bolum-alt { color: var(--muted); margin: 0 0 34px; max-width: 640px; }
+  .izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .kart { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .kart h3 { margin: 10px 0 6px; font-size: 18px; }
+  .kart p { margin: 0; color: var(--muted); font-size: 15px; }
+  .ikon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font-size: 22px; }
 
-  .mesaj { display: flex; gap: 10px; max-width: 100%; animation: belir .25s ease-out; }
-  @keyframes belir { from { opacity: 0; transform: translateY(6px); } }
-  .mesaj.ben { justify-content: flex-end; }
-  .mesaj.ben .balon { background: var(--panel2); border-radius: 20px 20px 6px 20px; padding: 10px 15px; max-width: 80%; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .mesaj.lilium .avatar { width: 24px; height: 24px; flex: none; margin-top: 2px; }
-  .mesaj.lilium .icerik { flex: 1; min-width: 0; line-height: 1.62; font-size: 15px; overflow-wrap: anywhere; }
-  .icerik p + p, .icerik ul, .icerik ol, .icerik pre { margin-top: 8px; }
-  .icerik ul, .icerik ol { padding-left: 22px; }
-  .icerik code { font-family: "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--panel2); padding: 1px 5px; border-radius: 5px; }
-  .icerik pre { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; overflow-x: auto; }
-  .icerik pre code { background: none; padding: 0; }
-  .icerik .not { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .imlec::after { content: ""; display: inline-block; width: 8px; height: 15px; margin-left: 2px; vertical-align: -2px; border-radius: 2px; background: var(--pembe); animation: nabiz .9s infinite; }
-  .dusunuyor { display: inline-flex; gap: 4px; padding: 6px 0; }
-  .dusunuyor b { width: 7px; height: 7px; border-radius: 50%; background: var(--vurgu); animation: zipla 1.1s infinite; }
-  .dusunuyor b:nth-child(2) { animation-delay: .15s; } .dusunuyor b:nth-child(3) { animation-delay: .3s; }
-  @keyframes zipla { 30% { transform: translateY(-5px); opacity: .5; } }
+  ol.adimlar { list-style: none; padding: 0; margin: 0; counter-reset: a; display: grid; gap: 14px; }
+  ol.adimlar li { counter-increment: a; display: grid; grid-template-columns: 44px 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  ol.adimlar li::before { content: counter(a); width: 44px; height: 44px; border-radius: 50%; background: var(--grad); color: #1d0f24; font-weight: 700; display: grid; place-items: center; font-size: 18px; }
+  ol.adimlar h3 { margin: 0 0 4px; font-size: 18px; }
+  ol.adimlar p { margin: 0; color: var(--muted); }
+  .komut { margin-top: 10px; display: flex; gap: 8px; align-items: stretch; }
+  .komut code { flex: 1; min-width: 0; background: #120a17; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 14px/1.5 Consolas, monospace; color: var(--pembe); overflow-x: auto; white-space: nowrap; }
+  .komut button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; cursor: pointer; font-family: inherit; }
 
-  /* Kartlar */
-  .kart { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; box-shadow: var(--golge); position: relative; overflow: hidden; }
-  .kart::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
-  .kart h3 { font-size: 16px; font-weight: 650; margin-bottom: 4px; }
-  .kart .alt { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
-  .donanim { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
-  .donanim div { background: var(--panel2); border-radius: 12px; padding: 9px 12px; font-size: 13px; }
-  .donanim small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 2px; }
-  .model-oneri { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--pembe); margin-bottom: 14px; }
-  .model-oneri b { font-size: 15px; } .model-oneri span { color: var(--muted); font-size: 12.5px; display: block; }
-  .dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
-  .birincil, .ikincil { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: 14px; }
-  .birincil { background: var(--grad); color: #fff; }
-  .ikincil { background: var(--panel2); }
-  .birincil:disabled { opacity: .5; cursor: default; }
-  .ilerleme { height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin: 12px 0 6px; }
-  .ilerleme i { display: block; height: 100%; width: 0; background: var(--grad); transition: width .3s; }
-  .kaynaklar { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-top: 12px; }
-  .kaynak { display: block; text-decoration: none; color: var(--text); background: var(--panel2); border-radius: 12px; padding: 10px 12px; border: 1px solid transparent; }
-  .kaynak:hover, .kaynak.isik { border-color: var(--pembe); }
-  .kaynak b { font-size: 11px; color: var(--vurgu); } .kaynak h4 { font-size: 13px; font-weight: 600; margin: 2px 0; }
-  .kaynak p { font-size: 12px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .atif { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; margin: 0 1px; border-radius: 6px;
-          font-size: 11px; font-weight: 700; background: var(--panel2); color: var(--vurgu); vertical-align: 2px; cursor: pointer; text-decoration: none; }
-  .hava { display: flex; align-items: center; gap: 16px; }
-  .hava .emoji { font-size: 46px; } .hava .derece { font-size: 34px; font-weight: 650; }
+  .bilgi { background: rgba(217,163,230,.08); border: 1px solid rgba(217,163,230,.25); border-radius: 16px; padding: 16px 18px; color: var(--muted); font-size: 15px; margin-top: 18px; }
+  .bilgi b { color: var(--text); }
 
-  /* Yazma alanı */
-  footer { width: min(820px, 100%); margin: 0 auto; padding: 6px 14px max(14px, env(safe-area-inset-bottom)); }
-  .duydum { font-size: 12px; color: var(--muted); padding: 0 8px 6px; min-height: 18px; }
-  form#yaz { display: flex; align-items: flex-end; gap: 6px; background: var(--cubuk); backdrop-filter: blur(16px); border: 1px solid var(--line); border-radius: 26px;
-             padding: 6px 6px 6px 18px; box-shadow: var(--golge); }
-  form#yaz textarea { flex: 1; resize: none; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; outline: none; padding: 9px 0; max-height: 160px; line-height: 1.4; }
-  form#yaz textarea::placeholder { color: var(--muted); }
-  .yuvarlak { width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; background: transparent; flex: none; }
-  .yuvarlak svg { width: 18px; height: 18px; }
-  #gonder { background: var(--grad); color: #fff; }
-  #gonder:disabled { opacity: .45; }
-  #mikrofon.acik { background: var(--grad); color: #fff; animation: halka 1.4s infinite; }
-  @keyframes halka { 0% { box-shadow: 0 0 0 0 rgba(240,166,202,.5); } 100% { box-shadow: 0 0 0 12px rgba(240,166,202,0); } }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; float: right; color: var(--muted); font-size: 20px; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details p { color: var(--muted); margin: 0 0 16px; }
 
-  /* Ayarlar */
-  dialog { margin: auto; width: min(560px, calc(100% - 24px)); max-height: calc(100% - 40px); border: 1px solid var(--line); border-radius: 22px; background: var(--panel); color: var(--text); padding: 0; box-shadow: var(--golge); }
-  dialog::backdrop { background: rgba(10,4,14,.5); backdrop-filter: blur(3px); }
-  .dialog-ic { padding: 20px 22px 22px; }
-  .dialog-ust { display: flex; align-items: center; margin-bottom: 8px; } .dialog-ust h2 { flex: 1; font-size: 18px; }
-  .ayar { padding: 14px 0; border-top: 1px solid var(--line); }
-  .ayar:first-of-type { border-top: 0; }
-  .ayar > label, .ayar > .etiket { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
-  .ayar .alt { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin-top: 6px; }
-  select, input[type=text], input[type=password] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; }
-  .satir { display: flex; gap: 8px; align-items: center; } .satir > * { flex: 1; } .satir > button { flex: none; }
-  .anahtar { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; }
-  .anahtar input { width: 40px; height: 22px; accent-color: #b46bd6; }
-  pre.komut { background: var(--panel2); border-radius: 10px; padding: 10px; font-size: 12px; overflow-x: auto; margin-top: 8px; user-select: all; }
-  @media (max-width: 560px) { .karsilama .logo { width: 92px; height: 92px; } .karsilama h1 { font-size: 23px; } }
+  .gereksinim { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .gereksinim div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .gereksinim b { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
 
-  /* ---------- Sudoku ---------- */
-  .sdk-ust { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .sdk-zorluk { display: flex; gap: 2px; background: var(--panel2); border-radius: 999px; padding: 3px; margin-right: auto; }
-  .sdk-zorluk button { border: 0; background: none; border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--muted); }
-  .sdk-zorluk button.secili { background: var(--grad); color: #fff; font-weight: 650; }
-  .sdk-rozet { background: var(--panel2); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .sdk-govde { display: grid; grid-template-columns: minmax(0, 560px) minmax(220px, 300px); gap: 18px; align-items: start; }
-  .sdk-izgara { display: grid; grid-template-columns: repeat(9, 1fr); aspect-ratio: 1; border: 2px solid var(--vurgu); border-radius: 14px; overflow: hidden; outline: none; background: var(--panel2); }
-  .sdk-h { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; place-items: center; font-size: clamp(16px, 3.4vw, 30px); font-weight: 650;
-           cursor: pointer; user-select: none; position: relative; transition: background .15s; font-variant-numeric: tabular-nums; }
-  .sdk-h.sg { border-right: 2px solid color-mix(in srgb, var(--vurgu) 55%, transparent); }
-  .sdk-h.sa { border-bottom: 2px solid color-mix(in srgb, var(--vurgu) 55%, transparent); }
-  .sdk-h:not(.verilen) { color: var(--vurgu); }
-  .sdk-h.lilium { color: var(--pembe); animation: belir .3s ease-out; }
-  .sdk-h.yanlis { color: var(--kirmizi); }
-  .sdk-h.komsu { background: color-mix(in srgb, var(--vurgu) 7%, transparent); }
-  .sdk-h.ayni { background: color-mix(in srgb, var(--vurgu) 18%, transparent); }
-  .sdk-h.isik { background: color-mix(in srgb, var(--pembe) 20%, transparent); }
-  .sdk-h.secili { background: color-mix(in srgb, var(--vurgu) 32%, transparent); }
-  .sdk-adaylar { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; padding: 2px 3px; }
-  .sdk-adaylar i { font-style: normal; font-size: clamp(7px, 1.05vw, 10.5px); font-weight: 500; color: var(--muted); display: grid; place-items: center; }
-  .sdk-tuslar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 12px; }
-  .sdk-tuslar button { border: 1px solid var(--line); background: var(--panel2); border-radius: 12px; padding: 10px 0; font-size: 17px; font-weight: 600; }
-  .sdk-tuslar button:last-child { font-size: 13px; color: var(--muted); }
-  .sdk-sag { display: flex; flex-direction: column; gap: 12px; }
-  .sdk-kart { background: var(--panel2); border-radius: 18px; padding: 14px 16px; }
-  .sdk-kim { display: flex; align-items: center; gap: 10px; } .sdk-kim svg { width: 36px; height: 36px; flex: none; }
-  .sdk-kim b { display: block; font-size: 14px; } .sdk-kim span { font-size: 12px; color: var(--muted); }
-  .sdk-balon { background: var(--panel); border-radius: 14px; padding: 10px 13px; margin-top: 10px; font-size: 13.5px; line-height: 1.55; }
-  .sdk-kontrol { display: flex; flex-direction: column; gap: 8px; } .sdk-kontrol button { width: 100%; }
-  .sdk-kontrol .ikincil { background: var(--panel); border: 1px solid var(--line); }
-  .sdk-izgara { grid-template-rows: repeat(9, 1fr); }
-  .sdk-hiz { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); } .sdk-hiz input { flex: 1; accent-color: #c78ad9; }
-  .sdk-aday { display: flex; align-items: center; gap: 8px; font-size: 13px; } .sdk-aday input { accent-color: #c78ad9; }
-  .sdk-not { font-size: 12px; color: var(--muted); line-height: 1.6; } .sdk-not b { color: var(--text); }
-  @media (max-width: 1100px) { .sdk-govde { grid-template-columns: minmax(0, 1fr); } }
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 30px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 
-  /* ---------- Onay ve seçim kartları ---------- */
-  .soru-k { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; box-shadow: var(--golge); }
-  .soru-k .soru-b { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 14.5px; }
-  .soru-k .soru-b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pembe); flex: none; }
-  .soru-k pre { margin-top: 10px; background: var(--panel2); border: 0; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; white-space: pre-wrap; color: var(--muted); }
-  .soru-k .dugmeler { margin-top: 12px; }
-  .soru-k .ipucu-s { color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .soru-k.bitti { opacity: .65; box-shadow: none; } .soru-k.bitti .dugmeler, .soru-k.bitti .ipucu-s { display: none; }
-  .soru-k.bitti .soru-b::after { content: " · " attr(data-sonuc); font-weight: 500; color: var(--muted); }
-
-  /* Çalışma oturumu (Yaklaşanlar) */
-  .calisma { background: var(--panel2); border-radius: 12px; padding: 8px 11px; margin-bottom: 8px; font-size: 13px; }
-  .calisma .ust-s { display: flex; align-items: center; gap: 6px; } .calisma .ust-s span { flex: 1; }
-  .calisma .ust-s button { border: 0; background: none; color: var(--muted); font-size: 12px; }
-  .calisma .bar { height: 5px; border-radius: 9px; background: var(--panel); margin-top: 7px; overflow: hidden; }
-  .calisma .bar i { display: block; height: 100%; background: var(--grad); border-radius: 9px; transition: width 1s linear; }
-
-  /* ---------- Açılış animasyonu ---------- */
-  .acilis { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 22px; background: var(--bg); transition: opacity .5s ease, visibility .5s; }
-  .acilis::before { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, var(--parilti1), transparent 65%); animation: nefes 2.4s ease-in-out infinite; }
-  .acilis svg { width: 150px; height: 150px; position: relative; overflow: visible; }
-  .acilis .yp { transform-box: view-box; transform-origin: 100px 104px; opacity: 0; animation: yaprak .7s cubic-bezier(.2,.9,.3,1.2) forwards; }
-  .acilis .yazi { text-align: center; position: relative; opacity: 0; animation: belir2 .6s ease 1.05s forwards; }
-  .acilis h2 { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 30px; font-weight: 700; color: var(--vurgu); }
-  .acilis p { color: var(--muted); font-size: 14px; margin-top: 6px; }
-  .acilis.git { opacity: 0; visibility: hidden; }
-  @keyframes yaprak { from { opacity: 0; transform: rotate(-70deg) scale(.3); } to { opacity: 1; transform: none; } }
-  @keyframes belir2 { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @keyframes nefes { 50% { transform: scale(1.12); opacity: .8; } }
-  @media (prefers-reduced-motion: reduce) { .acilis .yp, .acilis .yazi { animation-duration: .01s; animation-delay: 0s !important; } }
-
-  /* ---------- Telefon ve tablet ---------- */
-  .altnav, .mobil-w, .geri-ok { display: none; }
-  html { -webkit-tap-highlight-color: transparent; }
-  body { height: 100dvh; }
-  @media (hover: none) {
-    .oneriler button:hover, .ar-kaynak:hover { transform: none; }
-    button:active, .ar-kaynak:active, .video:active { transform: scale(.97); transition: transform .08s; }
+  .mobil-not { display: none; }
+  @media (max-width: 860px) {
+    .kahraman { grid-template-columns: 1fr; gap: 34px; padding-top: 20px; }
+    .izgara { grid-template-columns: 1fr; }
+    .gereksinim { grid-template-columns: 1fr 1fr; }
+    header nav { display: none; }
+    section { padding: 44px 0; }
   }
-  @media (max-width: 900px) {
-    header { padding: max(10px, env(safe-area-inset-top)) 14px 8px; gap: 8px; }
-    header .logo { width: 26px; height: 26px; }
-    .durum { font-size: 12px; max-width: 58vw; }
-
-    /* Alt sekme çubuğu */
-    .altnav { display: grid; grid-template-columns: repeat(4, 1fr); flex: none; background: var(--cubuk); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-              border-top: 1px solid var(--line); padding: 4px 6px max(6px, env(safe-area-inset-bottom)); position: relative; z-index: 30; }
-    .altnav button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; color: var(--muted);
-                     font-size: 11px; font-weight: 600; border-radius: 14px; position: relative; }
-    .altnav svg { width: 22px; height: 22px; transition: transform .2s; }
-    .altnav button.secili { color: var(--vurgu); }
-    .altnav button.secili svg { transform: translateY(-1px) scale(1.08); }
-    .altnav button.secili::before { content: ""; position: absolute; top: 2px; width: 46px; height: 30px; border-radius: 999px; background: var(--parilti1); z-index: -1; }
-    .altnav .rozet-n { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: var(--pembe);
-                       color: #2a1030; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
-    body.klavye .altnav { display: none; }
-
-    /* Bugün sekmesi: soldaki kutular tam ekran */
-    body[data-sekme="bugun"] .sohbet-k { display: none; }
-    body[data-sekme="bugun"] .yan { display: flex; grid-area: sohbet; padding: 4px 14px 18px; gap: 12px; animation: belir .25s ease-out; }
-    .mobil-w { display: block; }
-    .yan .saat-buyuk { font-size: 46px; }
-    .kisayollar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .kisayollar button { border: 1px solid var(--line); background: var(--panel2); border-radius: 16px; padding: 12px; text-align: left; font-size: 13.5px; font-weight: 600;
-                         display: flex; flex-direction: column; gap: 4px; }
-    .kisayollar button span { font-size: 20px; }
-
-    /* Sohbet */
-    .akis { padding: 6px 14px 18px; gap: 12px; }
-    .karsilama { padding: 3vh 0 1vh; }
-    .karsilama p { font-size: 14px; padding: 0 10px; }
-    .oneriler { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
-    .oneriler button { border-radius: 16px; padding: 11px 12px; text-align: left; line-height: 1.3; font-size: 13.5px; }
-    .mesaj.ben .balon { max-width: 86%; }
-    .mesaj.lilium .icerik { font-size: 15.5px; }
-    .kart { padding: 16px; border-radius: 18px; }
-    .donanim { grid-template-columns: 1fr 1fr; }
-    footer { padding: 4px 10px 8px; }
-    body.klavye footer { padding-bottom: 8px; }
-    form#yaz { padding: 5px 5px 5px 16px; }
-    form#yaz textarea, .ara-form input, select, input[type=text], input[type=password] { font-size: 16px; } /* iOS'ta odakta yakınlaşmayı önler */
-    .yuvarlak { width: 42px; height: 42px; }
-    .duydum:empty { min-height: 0; padding: 0; }
-
-    /* Araştırma: tam ekran, alt çubuk görünür kalır */
-    body.panel-acik .panel { position: fixed; inset: 0 0 var(--altnav-h, 64px) 0; z-index: 20; border-radius: 0; border: 0; box-shadow: none; animation: kay .28s cubic-bezier(.2,.8,.2,1); }
-    body.panel-acik.klavye .panel { bottom: 0; }
-    @keyframes kay { from { transform: translateX(30%); opacity: 0; } }
-    .panel-ust { padding: max(12px, env(safe-area-inset-top)) 10px 12px; }
-    .panel-ust > svg { display: none; }
-    .geri-ok { display: grid; place-items: center; }
-    #panelKapat { display: none; }
-    .panel-ic { padding: 14px 16px 30px; }
-    .ozet-k { padding: 16px; } .ozet-k .ozet { font-size: 15.5px; line-height: 1.7; }
-    .guven { gap: 12px; }
-    .ar-kaynaklar, .videolar { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
-    .ar-kaynaklar::-webkit-scrollbar, .videolar::-webkit-scrollbar { display: none; }
-    .ar-kaynak { flex: 0 0 78%; scroll-snap-align: start; }
-    .video { flex: 0 0 72%; scroll-snap-align: start; }
-    .viki-k { padding: 14px; gap: 12px; } .viki-k img { width: 72px; height: 72px; }
-    .sdk-tuslar { grid-template-columns: repeat(5, 1fr); } .sdk-tuslar button { padding: 11px 0; }
-    .sdk-zorluk button { padding: 6px 11px; }
-
-    /* Ayarlar alttan açılan sayfa */
-    dialog { margin: auto 0 0; width: 100%; max-width: 100%; max-height: 90dvh; border-radius: 24px 24px 0 0; border-bottom: 0; }
-    dialog[open] { animation: yukari .3s cubic-bezier(.2,.8,.2,1); }
-    @keyframes yukari { from { transform: translateY(100%); } }
-    .dialog-ic { padding: 8px 18px max(22px, env(safe-area-inset-bottom)); }
-    .dialog-ic::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 9px; background: var(--line); margin: 0 auto 10px; }
-  }
-  @media (max-width: 900px) and (min-width: 600px) {
-    .akis, footer { width: min(680px, 100%); }
-    body[data-sekme="bugun"] .yan { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+  @media (hover: none) and (pointer: coarse) {
+    .mobil-not { display: block; }
   }
 </style>
 </head>
 <body>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <path id="disYaprak" d="M100,104 C78,86 70,52 84,26 C90,16 98,10 104,6 C106,22 116,34 118,52 C121,74 112,92 100,104 Z"/>
@@ -418,169 +125,120 @@
   </defs>
 </svg>
 
-<div class="acilis" id="acilis" aria-hidden="true">
-  <svg viewBox="0 0 200 200">
-    <g style="fill: var(--yaprak-ic)">
-      <g class="yp" style="animation-delay:.05s"><use href="#icYaprak" transform="rotate(60 100 104)"/></g>
-      <g class="yp" style="animation-delay:.15s"><use href="#icYaprak" transform="rotate(180 100 104)"/></g>
-      <g class="yp" style="animation-delay:.25s"><use href="#icYaprak" transform="rotate(300 100 104)"/></g>
-    </g>
-    <g style="fill: var(--yaprak-dis)">
-      <g class="yp" style="animation-delay:.35s"><use href="#disYaprak"/></g>
-      <g class="yp" style="animation-delay:.45s"><use href="#disYaprak" transform="rotate(120 100 104)"/></g>
-      <g class="yp" style="animation-delay:.55s"><use href="#disYaprak" transform="rotate(240 100 104)"/></g>
-    </g>
-    <g class="yp" style="animation-delay:.75s"><g style="stroke: var(--ercik); opacity: .7"><use href="#damar"/><use href="#damar" transform="rotate(120 100 104)"/><use href="#damar" transform="rotate(240 100 104)"/></g></g>
-    <g class="yp" style="animation-delay:.85s; fill: var(--ercik); stroke: var(--ercik)"><use href="#ercik" transform="rotate(30 100 104)"/><use href="#ercik" transform="rotate(90 100 104)"/><use href="#ercik" transform="rotate(150 100 104)"/><use href="#ercik" transform="rotate(210 100 104)"/><use href="#ercik" transform="rotate(270 100 104)"/><use href="#ercik" transform="rotate(330 100 104)"/><circle cx="100" cy="104" r="4.5"/></g>
-  </svg>
-  <div class="yazi"><h2 id="acilisBaslik">Merhaba</h2><p id="acilisAlt">Hazırlanıyorum…</p></div>
+<div class="kap">
+  <header>
+    <a class="marka" href="./"><svg><use href="#lilium"/></svg>Lilium</a>
+    <nav>
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#sss">Sorular</a>
+    </nav>
+  </header>
+
+  <div class="kahraman">
+    <div>
+      <h1>Bilgisayarın için <span>Türkçe sesli asistan</span></h1>
+      <p class="alt">Lilium'u Windows bilgisayarına kur, adını söyle ve konuş. Uygulamaları açar, sesi ayarlar, sorularını yanıtlar. Hepsi kendi bilgisayarında çalışan bir pencerede.</p>
+      <div class="dugmeler">
+        <a class="btn ana" id="indirBtn" href="https://github.com/Lilium045/lilium/releases/latest/download/Lilium-Windows.zip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+          Windows için indir
+        </a>
+        <a class="btn ikincil" href="#kurulum">Nasıl kurulur?</a>
+      </div>
+      <p class="kucuk" id="boyutNot">Windows 10 / 11 · 64 bit · ücretsiz</p>
+      <p class="kucuk mobil-not">📱 Lilium bir bilgisayar uygulamasıdır. Bu sayfayı bilgisayarından açıp oradan indirebilirsin.</p>
+    </div>
+    <div class="gorsel">
+      <img src="ekran.png" alt="Lilium penceresi: açık ve koyu temada 'Merhaba, ben Lilium' ekranı ve bir şarkı açma örneği" width="1790" height="620">
+    </div>
+  </div>
 </div>
 
-<header>
-  <svg class="logo"><use href="#lilium"/></svg>
-  <span class="marka">Lilium</span>
-  <span class="bosluk"></span>
-  <span class="durum" id="durum" data-d="bekliyor" title=""><i></i><span>Hazırlanıyor…</span></span>
-  <button class="ikon-dugme" id="ayarlarDugme" title="Ayarlar" aria-label="Ayarlar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-  </button>
-</header>
-
-<div class="duzen" id="duzen">
-<aside class="yan" id="yan">
-  <section class="w" id="saatW">
-    <div class="w-baslik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Saat</div>
-    <div class="saat-buyuk" id="saatYazi">--:--<small>--</small></div>
-    <div class="tarih" id="tarihYazi"></div>
-    <div class="selam" id="selamYazi"></div>
-  </section>
-  <section class="w" id="havaW">
-    <div class="w-baslik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="havaYer">Hava</span></div>
-    <div id="havaIc"><div class="ipucu">Şehrini söylersen burada hava durumu görünür: <q>şehrim İzmir</q></div></div>
-  </section>
-  <section class="w" id="yakinW">
-    <div class="w-baslik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Yaklaşanlar</div>
-    <div id="yakinIc"></div>
-  </section>
-  <section class="w mobil-w">
-    <div class="w-baslik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Hızlı işler</div>
-    <div class="kisayollar" id="kisayollar">
-      <button data-k="Günün özeti"><span>☀️</span>Günün özeti</button>
-      <button data-k="sudoku aç"><span>🧩</span>Sudoku oyna</button>
-      <button data-yaz="10 dakika sonra "><span>⏰</span>Hatırlatıcı kur</button>
-      <button data-yaz=" araştır"><span>🔎</span>Bir şey araştır</button>
+<section id="ozellikler">
+  <div class="kap">
+    <h2>Konuşarak kullan</h2>
+    <p class="bolum-alt">Klavyeye dokunmadan bilgisayarına iş yaptır. İstersen yazarak da konuşabilirsin.</p>
+    <div class="izgara">
+      <div class="kart"><div class="ikon">🎙️</div><h3>Adını söyle, dinlesin</h3><p>“Lilium” deyince seni dinlemeye başlar. Konuşmanı bilgisayarında yazıya çevirir.</p></div>
+      <div class="kart"><div class="ikon">⚡</div><h3>Hızlı komutlar</h3><p>“Sesi kıs”, “Chrome'u aç” gibi kısa komutları anında yapar. Bunlar için anahtar bile gerekmez.</p></div>
+      <div class="kart"><div class="ikon">💬</div><h3>Sohbet eder</h3><p>Ücretsiz bir Google Gemini anahtarı eklersen uzun cümleleri anlar, sorularını yanıtlar.</p></div>
+      <div class="kart"><div class="ikon">🗣️</div><h3>Türkçe sesle cevap verir</h3><p>Emel ya da Ahmet sesini seç; Lilium yanıtlarını sesli okur.</p></div>
+      <div class="kart"><div class="ikon">🌗</div><h3>Açık ve koyu tema</h3><p>Sade, küçük bir pencere. Windows temana uyum sağlar.</p></div>
+      <div class="kart"><div class="ikon">🔒</div><h3>Konuşmaların sende</h3><p>Lilium konuşmalarını kaydetmez. Ayarların yalnızca kendi bilgisayarında saklanır.</p></div>
     </div>
-  </section>
-  <section class="w mobil-w gizli" id="yukleW">
-    <div class="w-baslik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Uygulama gibi kullan</div>
-    <div class="ipucu" id="yukleYazi">Lilium'u ana ekranına ekle; tam ekran açılır.</div>
-    <div class="dugmeler" style="margin-top:10px"><button class="birincil" id="yukleDugme">Ana ekrana ekle</button></div>
-  </section>
-</aside>
-
-<section class="sohbet-k" id="sohbetK">
-<button class="don" id="donDugme" title="Paneli kapat, sohbete dön">Lilium'a dön <span aria-hidden="true">↩</span></button>
-<main id="kaydir">
-  <div class="akis" id="akis">
-    <section class="karsilama" id="karsilama">
-      <svg class="logo"><use href="#lilium"/></svg>
-      <h1>Merhaba, ben Lilium</h1>
-      <p>Cihazında çalışan kişisel asistanın. Bana yaz ya da konuş.</p>
-      <div class="oneriler" id="oneriler">
-        <button>20 dakika sonra çayı hatırlat</button>
-        <button>Kara delikleri araştır</button>
-        <button>Kopyaladığımı İngilizceye çevir</button>
-        <button>Sudoku oyna</button>
-        <button>Günün özeti</button>
-        <button>Neler yapabilirsin?</button>
-      </div>
-    </section>
   </div>
-</main>
-
-<footer>
-  <div class="duydum" id="duydum"></div>
-  <form id="yaz" autocomplete="off">
-    <textarea id="girdi" rows="1" placeholder="Lilium'a bir şey söyle…" aria-label="Mesaj"></textarea>
-    <button type="button" class="yuvarlak" id="mikrofon" title="Sesle söyle" aria-label="Sesle söyle">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-    </button>
-    <button class="yuvarlak" id="gonder" title="Gönder" aria-label="Gönder">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="gonderIkon"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-    </button>
-  </form>
-</footer>
 </section>
 
-<section class="panel" id="panel" aria-label="Araştırma paneli">
-  <div class="panel-ust">
-    <button class="geri-ok" id="geriOk" title="Geri" aria-label="Sohbete dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <span id="panelBaslik"></span>
-    <button id="panelKapat" title="Kapat" aria-label="Paneli kapat">✕</button>
+<section id="kurulum">
+  <div class="kap">
+    <h2>Kurulum</h2>
+    <p class="bolum-alt">Python ya da başka bir program kurman gerekmez. Birkaç dakika sürer.</p>
+    <ol class="adimlar">
+      <li><div><h3>İndir</h3><p><a href="https://github.com/Lilium045/lilium/releases/latest/download/Lilium-Windows.zip">Lilium-Windows.zip</a> dosyasını indir (yaklaşık <span class="boyut">110 MB</span>).</p></div></li>
+      <li><div><h3>Klasöre çıkar</h3><p>Zip'e sağ tıkla → <b>Tümünü ayıkla</b>. Çıkan <b>Lilium</b> klasörünü istediğin yere koyabilirsin.</p></div></li>
+      <li><div><h3>Aç</h3><p><b>Lilium</b> klasöründeki <b>Lilium.exe</b>'ye çift tıkla. İlk açılışta ayarlar ekranı gelir; istersen Gemini anahtarını ekle, sesini seç.</p></div></li>
+    </ol>
+
+    <div class="bilgi">
+      <b>“Windows bilgisayarınızı korudu” uyarısı çıkarsa:</b> Lilium henüz imzalı bir uygulama olmadığı için Windows bu uyarıyı gösterebilir. <b>Ek bilgi</b> → <b>Yine de çalıştır</b>'a tıklaman yeterli.
+    </div>
+
+    <h3 style="margin:34px 0 6px">Tek komutla kurulum (isteğe bağlı)</h3>
+    <p style="color:var(--muted);margin:0">PowerShell'i aç ve aşağıdaki komutu yapıştır. Lilium'u indirir, kurar, masaüstüne ve Başlat menüsüne kısayol ekler.</p>
+    <div class="komut">
+      <code id="tekKomut">irm https://lilium045.github.io/lilium/kur.ps1 | iex</code>
+      <button type="button" id="kopyala">Kopyala</button>
+    </div>
   </div>
-  <div class="panel-ic" id="panelIc"></div>
 </section>
+
+<section>
+  <div class="kap">
+    <h2>Gereksinimler</h2>
+    <p class="bolum-alt">Çoğu bilgisayarda sorunsuz çalışır.</p>
+    <div class="gereksinim">
+      <div><b>İşletim sistemi</b>Windows 10 / 11 (64 bit)</div>
+      <div><b>Disk</b>~300 MB boş alan</div>
+      <div><b>Mikrofon</b>Sesle kullanmak için</div>
+      <div><b>İnternet</b>Sohbet ve sesli yanıt için</div>
+    </div>
+  </div>
+</section>
+
+<section id="sss">
+  <div class="kap">
+    <h2>Sık sorulanlar</h2>
+    <p class="bolum-alt">&nbsp;</p>
+    <details><summary>Ücretli mi?</summary><p>Hayır, Lilium ücretsizdir. Sohbet için kullanılan Google Gemini anahtarı da ücretsiz alınabilir.</p></details>
+    <details><summary>Gemini anahtarını nereden alırım?</summary><p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresinden Google hesabınla ücretsiz alabilirsin. Lilium'un ayarlar ekranındaki “Ücretsiz anahtar al” bağlantısı da seni oraya götürür. Anahtar yalnızca kendi bilgisayarında saklanır.</p></details>
+    <details><summary>Anahtar olmadan çalışır mı?</summary><p>Evet. Anahtarsız da açılır; “sesi kıs”, “Chrome'u aç” gibi kısa komutları anlar. Uzun sohbet için anahtar gerekir.</p></details>
+    <details><summary>Telefonda ya da Mac'te çalışır mı?</summary><p>Şimdilik yalnızca Windows bilgisayarlarda çalışır.</p></details>
+    <details><summary>Nasıl kaldırırım?</summary><p>Lilium klasörünü silmen yeterli. Ayarlarını da silmek istersen <code>%LOCALAPPDATA%\Lilium</code> (kullanıcı adında Türkçe harf varsa <code>C:\LiliumVeri</code>) klasörünü sil. Tek komutla kurduysan masaüstündeki ve Başlat menüsündeki kısayolları da silebilirsin.</p></details>
+    <details><summary>Bir sorun çıkarsa?</summary><p>Lilium'un ayarlar ekranındaki “Lilium'un kayıtlarını göster” bağlantısı hata kaydının olduğu klasörü açar. O dosyayla birlikte <a href="https://github.com/Lilium045/lilium/issues" target="_blank" rel="noopener">GitHub</a> üzerinden bize yazabilirsin.</p></details>
+  </div>
+</section>
+
+<div class="kap">
+  <footer>
+    <span>🌸 Lilium</span>
+    <span><a href="https://github.com/Lilium045/lilium/releases" target="_blank" rel="noopener">Tüm sürümler</a></span>
+  </footer>
 </div>
 
-<nav class="altnav" id="altnav" aria-label="Bölümler">
-  <button data-sekme="sohbet" class="secili"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Sohbet</button>
-  <button data-sekme="bugun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Bugün<b class="rozet-n gizli" id="bugunRozet"></b></button>
-  <button data-sekme="arastirma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Araştırma</button>
-  <button data-sekme="ayarlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ayarlar</button>
-</nav>
+<script>
+  document.getElementById("kopyala").addEventListener("click", async (e) => {
+    const metin = document.getElementById("tekKomut").textContent;
+    try { await navigator.clipboard.writeText(metin); e.target.textContent = "Kopyalandı ✓"; }
+    catch { e.target.textContent = "Seçip kopyala"; }
+    setTimeout(() => (e.target.textContent = "Kopyala"), 2000);
+  });
 
-<dialog id="ayarlar">
-  <div class="dialog-ic">
-    <div class="dialog-ust"><h2>Ayarlar</h2><button class="ikon-dugme" id="ayarKapat" aria-label="Kapat">✕</button></div>
-
-    <div class="ayar">
-      <label for="beyinSec">Yapay zekâ beyni</label>
-      <select id="beyinSec"></select>
-      <div class="alt" id="beyinNot"></div>
-      <div class="dugmeler" style="margin-top:10px">
-        <button class="birincil" id="beyinYukle">Bu beyni yükle</button>
-        <button class="ikincil" id="beyinSil">Bilgisayardan sil</button>
-      </div>
-    </div>
-
-    <div class="ayar">
-      <span class="etiket">Bilgisayarın</span>
-      <div class="donanim" id="donanimAyar"></div>
-    </div>
-
-    <div class="ayar">
-      <div class="anahtar"><span>Cevapları sesli oku</span><input type="checkbox" id="sesliOku"></div>
-      <div class="anahtar"><span>Açık tema</span><input type="checkbox" id="acikTema"></div>
-    </div>
-
-    <div class="ayar">
-      <div class="satir">
-        <div><label for="isim" style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Adın</label><input type="text" id="isim" placeholder="Selamlarken kullanırım"></div>
-        <div><label for="sehir" style="display:block;font-weight:600;font-size:14px;margin-bottom:6px">Şehrin</label><input type="text" id="sehir" placeholder="ör. Ankara"></div>
-      </div>
-    </div>
-
-    <div class="ayar gizli" id="mobilMasaustuNot">
-      <span class="etiket">Lilium Masaüstü</span>
-      <div class="alt">Ekran okuma, müzik kontrolü ve videolar bilgisayara kurulan Lilium Masaüstü ile çalışır; telefonda bu özellikler yok. Bilgisayarında bu sayfayı açıp oradan kurabilirsin.</div>
-    </div>
-
-    <div class="ayar" id="masaustuAyar">
-      <span class="etiket">Lilium Masaüstü <span id="kopruDurum" style="font-weight:400;color:var(--muted)"></span></span>
-      <div class="alt">Ekrandaki pencereyi okuma ("bu hata ne demek?", "ekrandakini çevir"), müziği yönetme ("şarkıyı geç", "ne çalıyor?"), araştırmalara video ekleme ve bilgisayardaki daha güçlü Ollama modelini kullanma için küçük bir program gerekir. Tarayıcı bunları tek başına yapamaz.</div>
-      <div class="dugmeler" style="margin-top:10px">
-        <a class="birincil" id="masaustuIndir" href="indir/lilium-masaustu.zip" download style="text-decoration:none">Lilium Masaüstü'nü indir</a>
-      </div>
-      <div class="alt">Zip'i bir klasöre çıkar ve içindeki <b>kur.bat</b> dosyasına çift tıkla (Windows). Bilgisayarına uygun modeli kendisi seçer. Kurulum bitince bu sayfa kendiliğinden eşleşir. Elle eşlemek için kurulum klasöründeki anahtarı yapıştır:</div>
-      <div class="satir" style="margin-top:8px">
-        <input type="password" id="kopruAnahtar" placeholder="Eşleme anahtarı">
-        <button class="ikincil" id="kopruBagla">Bağla</button>
-      </div>
-    </div>
-  </div>
-</dialog>
-
-<script type="module" src="app.js?v=4"></script>
+  // Eski web uygulamasından kalan önbelleği temizle
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {});
+  }
+  if (window.caches) caches.keys().then(k => k.forEach(a => caches.delete(a))).catch(() => {});
+</script>
 </body>
 </html>
