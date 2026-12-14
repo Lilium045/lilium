@@ -28,6 +28,25 @@ function Indir($adres, $dosya) {
     Invoke-WebRequest -Uri $adres -OutFile $dosya -UseBasicParsing
 }
 
+# Windows PowerShell 5.1'de, hata akisi yonlendirilen bir program (taskkill, pip...) hata yazarsa
+# 'Stop' ayari tum kurulumu durdurur. Bu tur zararsiz cagrilar bu sarmalayicinin icinde yapilir.
+function Sessiz([scriptblock]$is) {
+    $onceki = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $is } catch {} finally { $ErrorActionPreference = $onceki }
+}
+
+function LiliumuKapat($klasor) {
+    # Lilium kendini kapatirken (guncelleme) ayni anda burada da kapatilir; surec coktan bittiyse sorun degil.
+    for ($i = 0; $i -lt 10; $i++) {
+        $acik = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue |
+                  Where-Object { $_.ExecutablePath -like "$klasor*" -or $_.CommandLine -like "*$klasor*" })
+        if (-not $acik.Count) { return }
+        foreach ($s in $acik) { Sessiz { & taskkill.exe /F /T /PID $s.ProcessId *> $null } }
+        Start-Sleep -Milliseconds 700
+    }
+}
+
 Write-Host ''
 Write-Host '  Lilium kurulumu' -ForegroundColor Magenta
 Write-Host '  Bu islem internet hizina gore 10-40 dakika surebilir. Pencereyi kapatma.'
@@ -102,9 +121,7 @@ try {
     # ------------------------------------------------------------------ 3. Lilium dosyalari
     Adim 3 'Lilium indiriliyor'
     # Acik Lilium'u kapat (sanal ortamin baslattigi asil Python da kapansin diye agaciyla birlikte)
-    Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.ExecutablePath -like "$HEDEF*" } |
-        ForEach-Object { & taskkill.exe /F /T /PID $_.ProcessId 2>$null | Out-Null }
+    LiliumuKapat $HEDEF
     $zip = Join-Path $gecici 'Lilium-Asistan.zip'
     Indir $PAKET_ADRESI $zip
     Expand-Archive -Path $zip -DestinationPath $gecici -Force
@@ -113,7 +130,10 @@ try {
     New-Item -ItemType Directory -Path $HEDEF -Force | Out-Null
     # Ustune kopyala: kodlar guncellenir, kullanicinin ayar dosyalari (json) yerinde kalir
     Copy-Item -Path (Join-Path $kaynak '*') -Destination $HEDEF -Recurse -Force
-    Yaz "Konum: $HEDEF"
+    $yeniSurum = (Get-Content (Join-Path $kaynak 'surum.txt') -ErrorAction SilentlyContinue | Select-Object -First 1)
+    $kurulan = (Get-Content (Join-Path $HEDEF 'surum.txt') -ErrorAction SilentlyContinue | Select-Object -First 1)
+    if ($yeniSurum -and $kurulan -ne $yeniSurum) { throw "Dosyalar kopyalanamadi (kurulu: $kurulan, yeni: $yeniSurum). Lilium acik olabilir; kapatip tekrar dene." }
+    Yaz "Konum: $HEDEF$(if ($yeniSurum) { "   Surum: $yeniSurum" })"
 
     # ------------------------------------------------------------------ 4. Python paketleri
     Adim 4 'Paketler kuruluyor (ilk seferde birkac yuz MB)'
@@ -122,7 +142,7 @@ try {
         & $python -m venv (Join-Path $HEDEF '.venv')
         if ($LASTEXITCODE -ne 0) { throw 'Python ortami olusturulamadi.' }
     }
-    & $venvPy -m pip install --upgrade pip --quiet --disable-pip-version-check 2>$null | Out-Null
+    Sessiz { & $venvPy -m pip install --upgrade pip --quiet --disable-pip-version-check *> $null }
     & $venvPy -m pip install -r (Join-Path $HEDEF 'gereksinimler.txt') --quiet --disable-pip-version-check
     if ($LASTEXITCODE -ne 0) { throw 'Python paketleri kurulamadi. Internet baglantini kontrol edip tekrar dene.' }
     if ($nvidia) {
@@ -162,7 +182,8 @@ try {
         }
         if (-not $calisiyor) { throw 'Ollama baslatilamadi.' }
     }
-    $varMi = (& $ollama list 2>$null) -match ('^' + [regex]::Escape($MODEL) + '\s')
+    $liste = @(Sessiz { & $ollama list 2>$null })
+    $varMi = $liste -match ('^' + [regex]::Escape($MODEL) + '\s')
     if ($varMi) {
         Yaz "$MODEL zaten bilgisayarda." 'Green'
     } else {
@@ -199,6 +220,14 @@ catch {
     Write-Host ''
     Yaz ('Kurulum tamamlanamadi: ' + $_.Exception.Message) 'Red'
     Yaz 'Tekrar denemek icin ayni komutu yeniden calistirabilirsin; kaldigi yerden devam eder.'
+    # Lilium kapanmis kalmasin: kurulu surum varsa yeniden ac
+    $eskiPy = if ($HEDEF) { Join-Path $HEDEF '.venv\Scripts\pythonw.exe' } else { $null }
+    if (-not $TEST -and $eskiPy -and (Test-Path $eskiPy) -and (Test-Path (Join-Path $HEDEF 'uygulama.py'))) {
+        Start-Process -FilePath $eskiPy -ArgumentList 'uygulama.py' -WorkingDirectory $HEDEF
+        Yaz 'Lilium onceki haliyle yeniden acildi.'
+    }
+    # Pencere hemen kapanmasin ki hata okunabilsin
+    if (-not $TEST) { try { Read-Host '  Kapatmak icin Enter''a bas' | Out-Null } catch {} }
 }
 finally {
     Remove-Item -Path $gecici -Recurse -Force -ErrorAction SilentlyContinue
