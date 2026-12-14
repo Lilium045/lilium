@@ -58,9 +58,11 @@ try {
         if ($kart) { $kartAdi = $kart.Name }
     }
 
-    if ($nvidia -and $vramGB -ge 11)                  { $MODEL = 'gemma4:12b'; $neden = 'guclu ekran karti' }
-    elseif (($nvidia -and $vramGB -ge 6) -or $ramGB -ge 16) { $MODEL = 'gemma4:e4b'; $neden = 'orta seviye donanim' }
-    else                                              { $MODEL = 'gemma4:e2b'; $neden = 'hafif ve hizli' }
+    # Lilium'un performans profilleriyle ayni secim (performans.py)
+    if ($nvidia -and $vramGB -ge 11)    { $MODEL = 'gemma4:12b'; $neden = 'Guclu profil' }
+    elseif ($nvidia -and $vramGB -ge 7) { $MODEL = 'gemma4:e2b'; $neden = 'Dengeli profil' }
+    elseif ($nvidia)                    { $MODEL = 'gemma4:e2b'; $neden = 'Hafif profil' }
+    else                                { $MODEL = 'gemma4:e2b'; $neden = 'Islemci profili: NVIDIA karti yok, yavas calisabilir' }
     $modelDosyasi = Join-Path $HEDEF 'model.json'
     if ($env:LILIUM_MODEL) { $MODEL = $env:LILIUM_MODEL; $neden = 'elle secildi' }
     elseif (Test-Path $modelDosyasi) {

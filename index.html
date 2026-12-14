@@ -47,6 +47,10 @@
   .kahraman { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 40px 0 70px; }
   h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.02em; }
   h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .yeni-rozet { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; margin-bottom: 18px; border-radius: 99px; background: var(--panel); border: 1px solid rgba(217,163,230,.3); color: var(--text); text-decoration: none; font-size: 14px; transition: border-color .15s; }
+  .yeni-rozet:hover { border-color: var(--vurgu); }
+  .yeni-rozet b { background: var(--grad); color: #1d0f24; border-radius: 99px; padding: 2px 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  .yeni-rozet span { color: var(--vurgu); }
   .alt { color: var(--muted); font-size: 18px; max-width: 520px; margin: 0 0 30px; }
   .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .btn {
@@ -132,11 +136,13 @@
       <a href="#ozellikler">Özellikler</a>
       <a href="#kurulum">Kurulum</a>
       <a href="#sss">Sorular</a>
+      <a href="guncellemeler.html">Güncellemeler</a>
     </nav>
   </header>
 
   <div class="kahraman">
     <div>
+      <a class="yeni-rozet" href="guncellemeler.html"><b>Yeni</b> Lilium 2.3.0: not defteri, oyunlar ve performans profilleri <span aria-hidden="true">→</span></a>
       <h1>Bilgisayarın için <span>Türkçe sesli asistan</span></h1>
       <p class="alt">“Lilium” de, ne istediğini söyle. Uygulamaları açar, müziği yönetir, hatırlatır, araştırır, oyunda çeviri yapar. Yapay zekâsı tamamen senin bilgisayarında çalışır.</p>
       <div class="dugmeler">
@@ -207,7 +213,7 @@
       <div><b>Ekran kartı</b>Önerilir (NVIDIA en hızlısı), şart değil</div>
     </div>
     <div class="bilgi">
-      <b>Hangi model seçilir?</b> 11 GB ve üstü NVIDIA ekran kartında <b>gemma4:12b</b>, 6 GB ekran kartı ya da 16 GB bellekte <b>gemma4:e4b</b>, diğerlerinde <b>gemma4:e2b</b>. Mikrofon sesle kullanmak için gerekir; istersen yazarak da kullanabilirsin.
+      <b>Hangi model seçilir?</b> Lilium ekran kartına göre bir performans profili seçer: 11 GB ve üstü NVIDIA kartta <b>gemma4:12b</b>, diğer bilgisayarlarda hafif ve hızlı <b>gemma4:e2b</b>. NVIDIA kartı yoksa her şey işlemcide çalışır (daha yavaş). Mikrofon sesle kullanmak için gerekir; istersen yazarak da kullanabilirsin.
     </div>
   </div>
 </section>
@@ -219,7 +225,7 @@
     <details><summary>Ücretli mi? Hesap gerekiyor mu?</summary><p>Hayır. Lilium ücretsizdir ve yapay zekâsı bilgisayarında çalıştığı için hesap ya da API anahtarı gerekmez.</p></details>
     <details><summary>İnternetsiz çalışır mı?</summary><p>Komutlar ve yapay zekâ internetsiz çalışır. Hava durumu, araştırma, Spotify ve oyun çevirisi gibi işler internet ister.</p></details>
     <details><summary>Spotify ve Gmail'i nasıl bağlarım?</summary><p>Lilium klasöründeki <b>Spotify bagla.bat</b> ve <b>Gmail bagla.bat</b> dosyalarını çalıştır, adımları izle. Her kişi kendi hesabını bağlar; bilgiler sadece kendi bilgisayarında saklanır. Gmail yalnızca okunur.</p></details>
-    <details><summary>Bilgisayarım yavaşladı, ne yapabilirim?</summary><p>Lilium oyun açılınca yapay zekâyı ekran kartından kendiliğinden çıkarır. Bilgisayarın genel olarak zorlanıyorsa kurulumu daha hafif bir modelle yapabilirsin: PowerShell'de önce <code>$env:LILIUM_MODEL='gemma4:e2b'</code> yaz, sonra kurulum komutunu çalıştır.</p></details>
+    <details><summary>Bilgisayarım yavaşladı, ne yapabilirim?</summary><p>Lilium oyun açılınca ve 10 dakika kullanılmayınca yapay zekâyı ekran kartından kendiliğinden çıkarır. Üst çubuktaki ekran kartı göstergesinden <b>tasarruf</b> seviyesini de artırabilirsin. Bilgisayarın genel olarak zorlanıyorsa kurulumu daha hafif bir modelle yapabilirsin: PowerShell'de önce <code>$env:LILIUM_MODEL='gemma4:e2b'</code> yaz, sonra kurulum komutunu çalıştır.</p></details>
     <details><summary>Güncellemeler nasıl gelir?</summary><p>Yeni bir sürüm çıktığında Lilium açılışta sana “güncellensin mi?” diye sorar. “Evet” dersen birkaç dakika içinde kendini günceller; ayarların, hatırlatıcıların ve öğrendikleri korunur.</p></details>
     <details><summary>Telefonda ya da Mac'te çalışır mı?</summary><p>Şimdilik yalnızca Windows bilgisayarlarda çalışır.</p></details>
     <details><summary>Nasıl kaldırırım?</summary><p><code>%LOCALAPPDATA%\Programs\LiliumAsistan</code> (kullanıcı adında Türkçe harf varsa <code>C:\LiliumAsistan</code>) klasörünü ve masaüstündeki kısayolu sil. Yapay zekâ modelini de silmek istersen <code>ollama rm</code> komutunu kullanabilir ya da Ollama'yı Windows ayarlarından kaldırabilirsin.</p></details>
@@ -230,7 +236,7 @@
 <div class="kap">
   <footer>
     <span>🌸 Lilium</span>
-    <span><a href="https://github.com/Lilium045/lilium/releases" target="_blank" rel="noopener">Tüm sürümler</a></span>
+    <span><a href="guncellemeler.html">Güncelleme notları</a> · <a href="https://github.com/Lilium045/lilium/releases" target="_blank" rel="noopener">Tüm sürümler</a></span>
   </footer>
 </div>
 

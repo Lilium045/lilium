@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Güncelleme notları · Lilium</title>
+<meta name="description" content="Lilium'un her sürümünde neler değişti: yeni özellikler ve iyileştirmeler.">
+<meta name="theme-color" content="#1a0f20">
+<link rel="icon" type="image/png" href="simge.png">
+<meta property="og:title" content="Lilium · Güncelleme notları">
+<meta property="og:description" content="Lilium'un her sürümünde neler değişti.">
+<meta property="og:image" content="https://lilium045.github.io/lilium/paylasim.png">
+<style>
+  :root {
+    --bg: #1a0f20; --panel: #261630; --panel2: #33203f;
+    --text: #f6e9f2; --muted: #b89cbf; --line: rgba(255,255,255,.09);
+    --vurgu: #d9a3e6; --pembe: #f0a6ca;
+    --grad: linear-gradient(135deg, #b46bd6 0%, #e7a3cf 100%);
+    --yaprak-dis: #b46bd6; --yaprak-ic: #8e4bb0; --ercik: #fbe3ec;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg);
+    background-image: radial-gradient(900px 520px at 85% -10%, rgba(180,107,214,.25), transparent 60%),
+                      radial-gradient(700px 480px at -10% 30%, rgba(231,163,207,.13), transparent 60%);
+    background-attachment: fixed;
+  }
+  a { color: var(--vurgu); }
+  .kap { width: min(820px, 100% - 40px); margin-inline: auto; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .marka { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; color: var(--text); }
+  .marka svg { width: 34px; height: 34px; }
+  header nav a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  header nav a:hover, header nav a[aria-current] { color: var(--text); }
+
+  .ust { padding: 40px 0 26px; }
+  h1 { font-size: clamp(34px, 5vw, 48px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -.02em; }
+  h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ust p { color: var(--muted); font-size: 17px; margin: 0; max-width: 600px; }
+
+  .zaman { position: relative; padding: 10px 0 40px 34px; }
+  .zaman::before { content: ""; position: absolute; left: 9px; top: 18px; bottom: 40px; width: 2px;
+    background: linear-gradient(var(--vurgu), transparent); opacity: .35; border-radius: 1px; }
+  .surum { position: relative; margin-bottom: 26px; }
+  .surum::before { content: ""; position: absolute; left: -31px; top: 26px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--panel2); border: 2px solid var(--vurgu); }
+  .surum.son::before { background: var(--grad); border: 0; box-shadow: 0 0 0 5px rgba(217,163,230,.18); }
+  .kart { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; }
+  .surum.son .kart { border-color: rgba(217,163,230,.35); box-shadow: 0 24px 60px -30px rgba(180,107,214,.6); }
+  .baslik { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+  .baslik h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+  .rozet { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 99px;
+    background: var(--grad); color: #1d0f24; }
+  .tarih { color: var(--muted); font-size: 14px; }
+  .ozet { color: var(--muted); margin: 6px 0 18px; }
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 20px 0 10px; font-weight: 600; }
+  ul.yeni { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  ul.yeni li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+  ul.yeni .ikon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); font-size: 20px; }
+  ul.yeni b { display: block; font-size: 16px; margin-bottom: 2px; }
+  ul.yeni span { color: var(--muted); font-size: 15px; }
+  ul.yeni code, .kart code { font: 13.5px Consolas, monospace; color: var(--pembe); background: #120a17; padding: 1px 6px; border-radius: 6px; }
+  ul.kucuk { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; display: grid; gap: 6px; }
+  ul.kucuk li::marker { color: var(--vurgu); }
+  .profiller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .profiller div { background: var(--panel2); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+  .profiller b { display: block; color: var(--text); font-size: 14px; margin-bottom: 2px; }
+  .nasil { background: rgba(217,163,230,.08); border: 1px solid rgba(217,163,230,.25); border-radius: 16px; padding: 16px 18px;
+    color: var(--muted); font-size: 15px; margin: 6px 0 30px; }
+  .nasil b { color: var(--text); }
+  footer { padding: 30px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); display: flex;
+    justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 700px) {
+    header nav a:not([aria-current]) { display: none; }
+    .profiller { grid-template-columns: 1fr 1fr; }
+    .kart { padding: 20px; }
+    ul.yeni li { grid-template-columns: 34px 1fr; gap: 12px; }
+    ul.yeni .ikon { width: 34px; height: 34px; font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="disYaprak" d="M100,104 C78,86 70,52 84,26 C90,16 98,10 104,6 C106,22 116,34 118,52 C121,74 112,92 100,104 Z"/>
+    <path id="icYaprak" d="M100,104 C82,90 76,62 88,38 C93,28 99,22 105,18 C108,32 116,46 116,64 C116,82 109,95 100,104 Z"/>
+    <path id="damar" d="M100,84 C99,70 100,54 104,38" fill="none" stroke-width="2" stroke-linecap="round"/>
+    <g id="ercik"><path d="M100,104 C100,94 102,84 106,76" fill="none" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="107" cy="72" rx="2.8" ry="4.6" transform="rotate(20 107 72)"/></g>
+    <symbol id="lilium" viewBox="0 0 200 200">
+      <g style="fill: var(--yaprak-ic)"><use href="#icYaprak" transform="rotate(60 100 104)"/><use href="#icYaprak" transform="rotate(180 100 104)"/><use href="#icYaprak" transform="rotate(300 100 104)"/></g>
+      <g style="fill: var(--yaprak-dis)"><use href="#disYaprak"/><use href="#disYaprak" transform="rotate(120 100 104)"/><use href="#disYaprak" transform="rotate(240 100 104)"/></g>
+      <g style="stroke: var(--ercik); opacity: .7"><use href="#damar"/><use href="#damar" transform="rotate(120 100 104)"/><use href="#damar" transform="rotate(240 100 104)"/></g>
+      <g style="fill: var(--ercik); stroke: var(--ercik)"><use href="#ercik" transform="rotate(30 100 104)"/><use href="#ercik" transform="rotate(90 100 104)"/><use href="#ercik" transform="rotate(150 100 104)"/><use href="#ercik" transform="rotate(210 100 104)"/><use href="#ercik" transform="rotate(270 100 104)"/><use href="#ercik" transform="rotate(330 100 104)"/><circle cx="100" cy="104" r="4.5"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="kap">
+  <header>
+    <a class="marka" href="./"><svg><use href="#lilium"/></svg>Lilium</a>
+    <nav>
+      <a href="./#ozellikler">Özellikler</a>
+      <a href="./#kurulum">Kurulum</a>
+      <a href="guncellemeler.html" aria-current="page">Güncellemeler</a>
+    </nav>
+  </header>
+
+  <div class="ust">
+    <h1>Güncelleme <span>notları</span></h1>
+    <p>Lilium'un her sürümünde neler değişti. Lilium kuruluysa yeni sürüm çıktığında açılışta sana sorar; “Şimdi güncelle” demen yeterli.</p>
+  </div>
+
+  <div class="zaman">
+
+    <!-- ============================== 2.3.0 ============================== -->
+    <article class="surum son" id="v2.3.0">
+      <div class="kart">
+        <div class="baslik"><h2>Lilium 2.3.0</h2><span class="rozet">En yeni</span></div>
+        <div class="tarih">14 Aralık 2026</div>
+        <p class="ozet">Not defteri, oyunlar ve bilgisayarına göre ayarlanan performans. Lilium artık ekran kartını çok daha akıllıca kullanıyor.</p>
+
+        <h3>Yeni</h3>
+        <ul class="yeni">
+          <li><div class="ikon">📝</div><div><b>Not defteri</b><span>Lilium'un ana ekranında yeni bir not defteri kartı. Notun ilk satırı başlık olur, kapatınca kendiliğinden kaydedilir; silmek için iki kez tıklarsın. Sesle de açılır: “Lilium, not defterini aç”.</span></div></li>
+          <li><div class="ikon">🎮</div><div><b>Oyunlar kartı</b><span>Lilium bilgisayarındaki oyunları kendisi bulur: Steam, Epic Games, Riot (League of Legends, Valorant), GOG ve oyun kısayolları. En sevdiğin 8 oyunu seç, karttan tek tıkla aç.</span></div></li>
+          <li><div class="ikon">⚡</div><div><b>Performans profilleri</b><span>Lilium ekran kartına bakıp kendine en uygun ayarı seçer. Ses tanıma ve yapay zekâ modeli bu profile göre belirlenir:</span>
+            <div class="profiller">
+              <div><b>Güçlü</b>11 GB+ ekran kartı · Gemma 12B</div>
+              <div><b>Dengeli</b>7–11 GB · Gemma E2B</div>
+              <div><b>Hafif</b>7 GB altı · küçük ses modeli</div>
+              <div><b>İşlemci</b>NVIDIA kartı yok · her şey işlemcide</div>
+            </div></div></li>
+          <li><div class="ikon">🔋</div><div><b>Ekran kartı tasarrufu</b><span>Üst çubuktaki yeni göstergeden ekran kartının ne kadarının dolu olduğunu görürsün. Oyun ya da başka bir iş için yer lazımsa yapay zekânın %20, %40 ya da %60'ını işlemciye taşıyabilirsin. Lilium önce ne kaybedeceğini (hız) anlatır, sen onaylamadan uygulamaz.</span></div></li>
+          <li><div class="ikon">💤</div><div><b>Boştayken ekran kartını boşaltır</b><span>Yapay zekâ 10 dakika kullanılmazsa ekran kartından çıkar; oyunlara ve diğer programlara yer açılır. Bilgisayarın başına döndüğünde Lilium onu arka planda kendiliğinden yeniden hazırlar.</span></div></li>
+        </ul>
+
+        <h3>İyileştirmeler</h3>
+        <ul class="kucuk">
+          <li>Yapay zekânın konuşmayı aklında tuttuğu bellek yarıya indi (Ollama'da flash attention ve 8 bit önbellek); cevap kalitesi aynı kalıyor.</li>
+          <li>Araştırma, çeviri, ekrana bakma, pano ve Gmail özetleri artık aynı model ayarlarını kullanıyor: yapay zekâ gereksiz yere baştan yüklenmiyor, daha hızlı cevap veriyor.</li>
+          <li>Seçilen yapay zekâ modeli bilgisayarda yoksa Lilium indirilmiş olanlardan en uygununu kullanıyor.</li>
+          <li>“Lilium, kendini kontrol et” artık performans profilini, tasarruf seviyesini ve yapay zekânın ne kadarının ekran kartında olduğunu da söylüyor.</li>
+          <li>“Lilium, not defterini kapat”, “oyunlar kartını aç” gibi sesli komutlarla yeni kartlar açılıp kapanıyor.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ============================== 2.2.0 ============================== -->
+    <article class="surum" id="v2.2.0">
+      <div class="kart">
+        <div class="baslik"><h2>Lilium 2.2.0</h2></div>
+        <div class="tarih">14 Aralık 2026</div>
+        <h3>Yeni</h3>
+        <ul class="yeni">
+          <li><div class="ikon">🌸</div><div><b>Yeni güncelleme paneli</b><span>Yeni sürümler artık Lilium'un kendi temasıyla açılan bir panelle geliyor: sürüm numarası, “Neler yeni” listesi, “Şimdi güncelle” ve “Sonra”. Panel açıkken “Lilium, güncelle” diyerek sesle de güncelleyebilirsin.</span></div></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ============================== 2.1.0 ============================== -->
+    <article class="surum" id="v2.1.0">
+      <div class="kart">
+        <div class="baslik"><h2>Lilium 2.1.0</h2></div>
+        <div class="tarih">14 Aralık 2026</div>
+        <h3>Yeni</h3>
+        <ul class="yeni">
+          <li><div class="ikon">🔄</div><div><b>Otomatik güncelleme</b><span>Lilium yeni sürüm çıktığında haber veriyor ve tek onayla kendini güncelliyor. Ayarların, hatırlatıcıların ve öğrendikleri korunuyor.</span></div></li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- ============================== 2.0.0 ============================== -->
+    <article class="surum" id="v2.0.0">
+      <div class="kart">
+        <div class="baslik"><h2>Lilium 2.0.0</h2></div>
+        <div class="tarih">14 Aralık 2026</div>
+        <p class="ozet">Lilium'un ilk tam sürümü: yapay zekâsı tamamen bilgisayarında çalışan Türkçe sesli asistan.</p>
+        <ul class="kucuk">
+          <li>Kurulum bilgisayarına uygun Gemma modelini kendisi seçiyor; Python ve Ollama yoksa kendisi kuruyor.</li>
+          <li>“Lilium” deyince dinleme, bir cümlede birden fazla komut, Spotify, hatırlatıcı ve çalışma modu.</li>
+          <li>Araştırma paneli, oyun modu ve oyun çevirisi, ekrana bakma, pano düzenleme, sudoku.</li>
+          <li>Masaüstü maskotu, renk temaları, Gmail okuma.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <div class="nasil">
+    <b>Nasıl güncellerim?</b> Lilium kuruluysa bir şey yapmana gerek yok: yeni sürüm çıktığında açılışta (ya da açıkken birkaç saat içinde) sorar. Elle güncellemek istersen <a href="./#kurulum">kurulum komutunu</a> yeniden çalıştırman yeterli; ayarların silinmez.
+  </div>
+
+  <footer>
+    <span>🌸 Lilium</span>
+    <span><a href="./">Ana sayfa</a> · <a href="https://github.com/Lilium045/lilium/releases" target="_blank" rel="noopener">Tüm sürüm dosyaları</a></span>
+  </footer>
+</div>
+</body>
+</html>
