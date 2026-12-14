@@ -61,7 +61,12 @@ try {
     if ($nvidia -and $vramGB -ge 11)                  { $MODEL = 'gemma4:12b'; $neden = 'guclu ekran karti' }
     elseif (($nvidia -and $vramGB -ge 6) -or $ramGB -ge 16) { $MODEL = 'gemma4:e4b'; $neden = 'orta seviye donanim' }
     else                                              { $MODEL = 'gemma4:e2b'; $neden = 'hafif ve hizli' }
+    $modelDosyasi = Join-Path $HEDEF 'model.json'
     if ($env:LILIUM_MODEL) { $MODEL = $env:LILIUM_MODEL; $neden = 'elle secildi' }
+    elseif (Test-Path $modelDosyasi) {
+        # Guncelleme: daha once secilen model korunur
+        try { $onceki = (Get-Content $modelDosyasi -Raw | ConvertFrom-Json).model; if ($onceki) { $MODEL = $onceki; $neden = 'onceki kurulumdan' } } catch {}
+    }
 
     Yaz "Bellek: $ramGB GB   Ekran karti: $(if ($kartAdi) { $kartAdi } else { 'bilinmiyor' })$(if ($nvidia) { " ($vramGB GB)" })"
     Yaz "Secilen yapay zeka modeli: $MODEL ($neden)" 'Green'
@@ -94,7 +99,10 @@ try {
 
     # ------------------------------------------------------------------ 3. Lilium dosyalari
     Adim 3 'Lilium indiriliyor'
-    Get-Process -Name 'pythonw','python' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$HEDEF*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+    # Acik Lilium'u kapat (sanal ortamin baslattigi asil Python da kapansin diye agaciyla birlikte)
+    Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.ExecutablePath -like "$HEDEF*" } |
+        ForEach-Object { & taskkill.exe /F /T /PID $_.ProcessId 2>$null | Out-Null }
     $zip = Join-Path $gecici 'Lilium-Asistan.zip'
     Indir $PAKET_ADRESI $zip
     Expand-Archive -Path $zip -DestinationPath $gecici -Force
