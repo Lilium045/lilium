@@ -8,6 +8,8 @@
 #  4. Ollama yoksa kurar ve secilen Gemma modelini indirir
 #  5. Masaustune ve Baslat menusune kisayol ekler, Lilium'u acar
 # Tekrar calistirilirsa Lilium'u gunceller; ayarlarin ve ogrendiklerin korunur.
+# 2.5.3 ve sonrasi: kisayollar degismeyen onyukleyiciyi (_guncelleme\on_yukleyici\baslatici.pyw) acar;
+# sonraki guncellemeler uygulama icinden, PowerShell'siz, imzali ve geri alinabilir yapilir.
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -22,6 +24,14 @@ function Yaz($metin, $renk = 'Gray') { Write-Host "  $metin" -ForegroundColor $r
 function Adim($no, $metin) { Write-Host ''; Write-Host "  [$no/6] $metin" -ForegroundColor Magenta }
 
 function AsciiMi($yol) { return -not ($yol -match '[^\x00-\x7F]') }
+
+# 2.5.3+: kisayollar onyukleyiciyi acar (yarim kalan guncellemeyi kurtarir, sonra Lilium'u baslatir).
+# Eski paketlerde (2.5.2 ve oncesi) onyukleyici yoktur: dogrudan uygulama.py.
+function BaslatmaArgumani($klasor) {
+    $o = Join-Path $klasor '_guncelleme\on_yukleyici\baslatici.pyw'
+    if (Test-Path $o) { return '"' + $o + '"' }
+    return 'uygulama.py'
+}
 
 function Indir($adres, $dosya) {
     if (Test-Path $adres) { Copy-Item $adres $dosya; return }
@@ -177,6 +187,12 @@ try {
     $yeniSurum = (Get-Content (Join-Path $kaynak 'surum.txt') -ErrorAction SilentlyContinue | Select-Object -First 1)
     $kurulan = (Get-Content (Join-Path $HEDEF 'surum.txt') -ErrorAction SilentlyContinue | Select-Object -First 1)
     if ($yeniSurum -and $kurulan -ne $yeniSurum) { throw "Dosyalar kopyalanamadi (kurulu: $kurulan, yeni: $yeniSurum). Lilium acik olabilir; kapatip tekrar dene." }
+    # 2.5.3+: guncelleyicinin guvendigi kod dosyasi listesi, surum filigrani ve degismeyen onyukleyici.
+    # Kopyalamadan HEMEN sonra yazilir ki liste diskteki dosyalarla hep ayni olsun (sadece standart kutuphane).
+    if ((Test-Path (Join-Path $kaynak 'baslatici.pyw')) -and (Test-Path (Join-Path $kaynak 'guncelleyici.py'))) {
+        & $python (Join-Path $HEDEF 'guncelleyici.py') kurulum-sonrasi --hedef $HEDEF --kaynak $kaynak
+        if ($LASTEXITCODE -ne 0) { throw 'Guncelleme altyapisi hazirlanamadi (kurulu dosya listesi).' }
+    }
     Yaz "Konum: $HEDEF$(if ($yeniSurum) { "   Surum: $yeniSurum" })"
 
     # ------------------------------------------------------------------ 4. Python paketleri
@@ -193,6 +209,11 @@ try {
         Yaz 'NVIDIA ekran karti bulundu: ses tanima icin ekran karti paketleri kuruluyor...'
         & $venvPy -m pip install -r (Join-Path $HEDEF 'gereksinimler-nvidia.txt') --quiet --disable-pip-version-check
         if ($LASTEXITCODE -ne 0) { Yaz 'Ekran karti paketleri kurulamadi; ses tanima islemcide calisacak.' 'Yellow' }
+    }
+    if (Test-Path (Join-Path $HEDEF 'guncelleyici.py')) {
+        # Uygulama ici guncellemeler imzayi bununla dogrular
+        Sessiz { & $venvPy -c "import cryptography" *> $null }
+        if ($LASTEXITCODE -ne 0) { throw 'Imza dogrulama paketi (cryptography) kurulamadi. Tekrar dene.' }
     }
     Yaz 'Paketler tamam.' 'Green'
 
@@ -246,7 +267,7 @@ try {
             if (-not $yer) { continue }
             $k = $kabuk.CreateShortcut((Join-Path $yer 'Lilium.lnk'))
             $k.TargetPath = $pythonw
-            $k.Arguments = 'uygulama.py'
+            $k.Arguments = (BaslatmaArgumani $HEDEF)
             $k.WorkingDirectory = $HEDEF
             $k.IconLocation = (Join-Path $HEDEF 'lilium.ico')
             $k.Description = 'Lilium - Turkce sesli asistan'
@@ -258,7 +279,7 @@ try {
     Yaz 'Lilium kuruldu!' 'Green'
     Yaz 'Ilk acilista ses tanima modeli indirilir; Lilium hazir olana kadar bir-iki dakika bekle.'
     Yaz 'Kullanmak icin "Lilium" de ve komutunu soyle. Ornek: "Lilium, sesi kis".'
-    if (-not $TEST) { Start-Process -FilePath $pythonw -ArgumentList 'uygulama.py' -WorkingDirectory $HEDEF }
+    if (-not $TEST) { Start-Process -FilePath $pythonw -ArgumentList (BaslatmaArgumani $HEDEF) -WorkingDirectory $HEDEF }
 }
 catch {
     Write-Host ''
@@ -267,7 +288,7 @@ catch {
     # Lilium kapanmis kalmasin: kurulu surum varsa yeniden ac
     $eskiPy = if ($HEDEF) { Join-Path $HEDEF '.venv\Scripts\pythonw.exe' } else { $null }
     if (-not $TEST -and $eskiPy -and (Test-Path $eskiPy) -and (Test-Path (Join-Path $HEDEF 'uygulama.py'))) {
-        Start-Process -FilePath $eskiPy -ArgumentList 'uygulama.py' -WorkingDirectory $HEDEF
+        Start-Process -FilePath $eskiPy -ArgumentList (BaslatmaArgumani $HEDEF) -WorkingDirectory $HEDEF
         Yaz 'Lilium onceki haliyle yeniden acildi.'
     }
     # Pencere hemen kapanmasin ki hata okunabilsin
