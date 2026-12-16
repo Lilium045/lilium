@@ -36,13 +36,57 @@ function Sessiz([scriptblock]$is) {
     try { & $is } catch {} finally { $ErrorActionPreference = $onceki }
 }
 
+function LiliumSurecleri($klasor, $liste = $null) {
+    # Klasor siniri (C:\Lilium2 eslesmesin) ve [ ] gibi karakterler joker sayilmasin
+    $k = [System.Management.Automation.WildcardPattern]::Escape($klasor.TrimEnd('\') + '\')
+    if ($null -eq $liste) { $liste = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue) }
+    return @($liste | Where-Object { ($_.Name -eq 'pythonw.exe' -or $_.Name -eq 'python.exe') -and
+                                     ($_.ExecutablePath -like "$k*" -or $_.CommandLine -like "*$k*") })
+}
+
 function LiliumuKapat($klasor) {
-    # Lilium kendini kapatirken (guncelleme) ayni anda burada da kapatilir; surec coktan bittiyse sorun degil.
-    for ($i = 0; $i -lt 10; $i++) {
-        $acik = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe' OR Name='python.exe'" -ErrorAction SilentlyContinue |
-                  Where-Object { $_.ExecutablePath -like "$klasor*" -or $_.CommandLine -like "*$klasor*" })
+    # Guncellemede bu pencereyi Lilium acar, yani bu pencere Lilium'un ALT ISLEMIDIR. Lilium'u alt islemleriyle
+    # birlikte kapatmak (taskkill /T) bu pencereyi de oldurur ve kurulum yarida kalir. Bu yuzden:
+    #  1) Once Lilium'un kendiliginden kapanmasi beklenir (guncellemede zaten kapaniyor).
+    #  2) Hala aciksa Lilium'un islemleri tek tek kapatilir; bu pencere ve onun alt islemleri haric tutulur.
+    for ($i = 0; $i -lt 40; $i++) {
+        if (-not @(LiliumSurecleri $klasor).Count) { return }
+        if ($i -eq 0) { Yaz 'Lilium''un kapanmasi bekleniyor (20 saniye icinde kapanmazsa kapatilacak)...' }
+        Start-Sleep -Milliseconds 500
+    }
+    for ($tur = 0; $tur -lt 5; $tur++) {
+        $tum = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)      # Tek anlik liste
+        $acik = @(LiliumSurecleri $klasor $tum)
         if (-not $acik.Count) { return }
-        foreach ($s in $acik) { Sessiz { & taskkill.exe /F /T /PID $s.ProcessId *> $null } }
+        $bilgi = @{}; $cocuklar = @{}
+        foreach ($s in $tum) { $bilgi[[int]$s.ProcessId] = $s }
+        foreach ($s in $tum) {
+            $ebeveyn = $bilgi[[int]$s.ParentProcessId]
+            # Islem numarasi yeniden kullanilmis olabilir: cocuk, ebeveynden once baslamissa gercek cocugu degildir
+            if (-not $ebeveyn -or -not $s.CreationDate -or -not $ebeveyn.CreationDate -or $s.CreationDate -lt $ebeveyn.CreationDate) { continue }
+            $e = [int]$ebeveyn.ProcessId
+            if (-not $cocuklar.ContainsKey($e)) { $cocuklar[$e] = New-Object System.Collections.ArrayList }
+            [void]$cocuklar[$e].Add([int]$s.ProcessId)
+        }
+        # Bu pencere ve altindakiler asla kapatilmaz
+        $koru = @{}; $sira = New-Object System.Collections.Queue; $sira.Enqueue([int]$PID)
+        while ($sira.Count) { $p = $sira.Dequeue(); if ($koru[$p]) { continue }; $koru[$p] = $true
+            if ($cocuklar.ContainsKey($p)) { foreach ($c in $cocuklar[$p]) { $sira.Enqueue($c) } } }
+        # Lilium'un islemleri ve onlarin alt islemleri (sanal ortamin baslattigi asil Python dahil)
+        $hedef = @{}; $sira = New-Object System.Collections.Queue
+        foreach ($s in $acik) { $sira.Enqueue([int]$s.ProcessId) }
+        while ($sira.Count) { $p = $sira.Dequeue(); if ($hedef[$p] -or $koru[$p]) { continue }; $hedef[$p] = $true
+            if ($cocuklar.ContainsKey($p)) { foreach ($c in $cocuklar[$p]) { $sira.Enqueue($c) } } }
+        foreach ($p in @($hedef.Keys)) {
+            $eski = $bilgi[$p]
+            if (-not $eski -or -not $eski.CreationDate -or $eski.Name -eq 'conhost.exe') { continue }   # Konsola dokunma
+            # Islem bir tutamakla acilir, hala ayni islem mi diye bakilir ve AYNI tutamakla kapatilir
+            # (aradaki surede numara baska bir isleme gecemez).
+            try {
+                $tutamak = [System.Diagnostics.Process]::GetProcessById($p)
+                if ([math]::Abs(($tutamak.StartTime - $eski.CreationDate).TotalSeconds) -lt 1) { $tutamak.Kill() }
+            } catch {}
+        }
         Start-Sleep -Milliseconds 700
     }
 }
